@@ -1,0 +1,47 @@
+import os
+
+import jwt
+from dotenv import load_dotenv
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jwt.exceptions import InvalidTokenError
+
+from src.database.db import session
+from src.database.models import User
+from src.database.repositories.user_repo import UserRepo
+
+load_dotenv()
+bearer_scheme = HTTPBearer()
+
+
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+)-> User:
+    token = credentials.credentials
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+    try:
+        payload = jwt.decode(token, os.environ["SECRET_KEY"], algorithms=os.environ["ALGORITHM"])
+        user_id_raw = payload.get("sub")
+        if user_id_raw is None:
+            raise credentials_exception
+        user_id = int(user_id_raw)
+    except (InvalidTokenError, ValueError, TypeError):
+        raise credentials_exception
+
+    async with session() as s:
+        repo = UserRepo(s)
+        user = await repo.find_user_by_id(user_id=user_id) 
+
+    if user is None:
+        raise credentials_exception
+
+    return user
+
+async def get_session():
+    async with session() as s:
+        yield s 

@@ -1,0 +1,6 @@
+fastapi[standard]
+sqlalchemy[asyncio]
+asyncpg
+dotenv
+pwdlib[argon2]
+PyJWT

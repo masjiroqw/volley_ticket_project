@@ -3,6 +3,7 @@ import os
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from database.repositories.subscription_repo import SubscriptionRepo
 from deps import get_current_user
 from src.database.db import session
 from src.database.models import User
@@ -23,4 +24,11 @@ async def create_match(data:CreateMatchSchema, user:User = Depends(get_current_u
                           tickets_quantity=data.tickets_quantity,
                           tickets_price=data.tickets_price)
         return {"action": "success"}
-    
+
+@admin_router.post("/set_sub_price")
+async def set_sub_price(price:int,user:User = Depends(get_current_user)): 
+    async with session() as s:
+        repo = SubscriptionRepo(s)
+        await repo.create_sub_data(price=price)
+        return {"action": "success"}
+        

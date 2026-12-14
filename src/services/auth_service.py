@@ -32,7 +32,7 @@ class AuthService:
             user = await auth.find_user(email=creds.email)
             if user is None:
                 raise InvalidCredentialsError()
-            verify = await self.verify_pass(password=creds.password, hash=user.hash_pasword)
+            verify = await self.verify_pass(password=creds.password, hash=user.hash_password)
             if verify: 
                 return await self.create_access_token(user_id=user.id)
             raise InvalidCredentialsError()

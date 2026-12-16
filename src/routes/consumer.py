@@ -1,3 +1,5 @@
+from regex import R
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,6 +17,8 @@ consumer_router = APIRouter()
 
 @consumer_router.get("/all_matches")
 async def show_all_matches(user:User = Depends(get_current_user)):
+    if user.is_banned is True:
+        raise HTTPException(status_code=403, detail="forbidden")
     async with session() as s:
         repo = MatchRepo(s)
         matches = await repo.show_matches()
@@ -25,6 +29,8 @@ async def show_all_matches(user:User = Depends(get_current_user)):
 
 @consumer_router.get("/match")
 async def show_match(match_id:int, user:User = Depends(get_current_user)):
+    if user.is_banned is True:
+        raise HTTPException(status_code=403, detail="forbidden")
     async with session() as s:
         repo = MatchRepo(s)
         result = await repo.show_match(match_id)
@@ -36,17 +42,21 @@ async def show_match(match_id:int, user:User = Depends(get_current_user)):
 
 @consumer_router.get("/personal_account")
 async def show_personal_account(user:User=Depends(get_current_user)):
+    if user.is_banned is True:
+            raise HTTPException(status_code=403, detail="forbidden")
     async with session() as s:
         repo = UserRepo(s)
         user_data = await repo.find_user_by_id(user_id=user.id, with_tickets=True)
         return UserSchema(tickets=user_data.tickets,
-                          user_id=user_data.id,
+                          id=user_data.id,
                           is_premium=user_data.is_premium,
                           is_banned=user_data.is_banned,
                           balance=user_data.balance)
 
 @consumer_router.post("/top_up_balance")
 async def top_up_balance(balance:int, user:User=Depends(get_current_user)):
+    if user.is_banned is True:
+            raise HTTPException(status_code=403, detail="forbidden")
     async with session() as s:
         repo = UserRepo(s)
         await repo.top_up_balance(balance=balance, user_id=user.id)
@@ -54,6 +64,8 @@ async def top_up_balance(balance:int, user:User=Depends(get_current_user)):
         return {"action": "success"}
 @consumer_router.post("/buy_premium")
 async def buy_premium(user:User=Depends(get_current_user)):
+    if user.is_banned is True:
+            raise HTTPException(status_code=403, detail="forbidden")
     async with session() as s:
         user_repo = UserRepo(s)
         sub_repo = SubscriptionRepo(s)
@@ -67,6 +79,8 @@ async def buy_premium(user:User=Depends(get_current_user)):
 async def buy_ticket(match_id:int, 
                      user:User=Depends(get_current_user), 
                      s:AsyncSession=Depends(get_session)):
+        if user.is_banned is True:
+            raise HTTPException(status_code=403, detail="forbidden")
         match_repo = MatchRepo(s)
         user_repo = UserRepo(s)
         ticket_repo = TicketRepo(s)

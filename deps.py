@@ -5,11 +5,11 @@ from dotenv import load_dotenv
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt.exceptions import InvalidTokenError
-
+from sqlalchemy.ext.asyncio import AsyncSession
 from src.database.db import session
 from src.database.models import User
 from src.database.repositories.user_repo import UserRepo
-
+from src.database.unitofwork.uow import UOW
 load_dotenv()
 bearer_scheme = HTTPBearer()
 
@@ -48,3 +48,12 @@ async def get_current_user(
 async def get_session():
     async with session() as s:
         yield s 
+        
+async def get_current_admin(user:User=Depends(get_current_user)):
+    if not user.is_admin:
+        return HTTPException(status_code=403, detail="Forbidden")
+
+async def get_uow(s:AsyncSession=Depends(get_session)):
+    return UOW(s)
+
+    

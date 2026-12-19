@@ -8,3 +8,9 @@ class InvalidCredentialsError(Exception):
 
 class  InsufficientFundsError(Exception):
     pass
+
+class MatchIsNotFoundError(Exception):
+    pass
+
+class ItemIsOutOfStockError(Exception):
+    pass

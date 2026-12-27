@@ -1,5 +1,5 @@
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -32,4 +32,8 @@ class UserRepo:
     async def top_up_balance(self, balance:int, user_id:int):
         user = await self.find_user_by_id(user_id)
         user.balance = balance
-        
+    
+    async def withdraw_balance(self, user_id:int, price:int):
+        stmt = update(User).where(User.id == user_id, User.balance >= price).values(balance = User.balance - price).returning(User.id)
+        result = await self.session.execute(stmt)
+        return result.scalar_one_or_none()

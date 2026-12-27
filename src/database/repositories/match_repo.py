@@ -1,6 +1,6 @@
 import datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, update, case
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.models import Match
@@ -35,3 +35,7 @@ class MatchRepo():
         stmt = select(Match).where(Match.id == match_id)
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
+    async def decrement_tickets(self,match_id:int):
+        stmt = update(Match).where(Match.id == match_id, Match.tickets_quantity > 0).values(tickets_quantity=Match.tickets_quantity - 1, is_available=case((Match.tickets_quantity -1 ==0, False), else_=True).returning(Match.id))
+        result = await self.session.execute(stmt)
+        return result.scalar_one_or_none

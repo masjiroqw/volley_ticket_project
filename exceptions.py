@@ -14,3 +14,5 @@ class MatchIsNotFoundError(Exception):
 
 class ItemIsOutOfStockError(Exception):
     pass
+class SessionIsNoneError(Exception):
+    pass

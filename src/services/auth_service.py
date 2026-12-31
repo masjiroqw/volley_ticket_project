@@ -3,7 +3,6 @@ import datetime
 import os
 
 import jwt
-from fastapi import HTTPException
 from pwdlib import PasswordHash
 
 from exceptions import InvalidCredentialsError, UserAlreadyExistsError

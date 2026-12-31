@@ -1,6 +1,7 @@
 
 from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from src.database.repositories.match_repo import MatchRepo
 from src.database.repositories.subscription_repo import SubscriptionRepo
 from src.database.repositories.user_repo import UserRepo
@@ -27,6 +28,7 @@ class AdminService:
     async def set_sub_price(self, price:int) -> dict:
             sub_repo = SubscriptionRepo(self.session)
             await sub_repo.create_sub_data(price=price)
+            await self.session.commit()
             return {"action": "success"}
         
     async def ban_user(self, id_for_ban:int)-> dict:

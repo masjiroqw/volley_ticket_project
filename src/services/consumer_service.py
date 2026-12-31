@@ -3,7 +3,7 @@ from enum import Enum
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from exceptions import MatchIsNotFoundError, InsufficientFundsError,ItemIsOutOfStockError
-from database.repositories.subscription_repo import SubscriptionRepo
+from src.database.repositories.subscription_repo import SubscriptionRepo
 from src.database.models import Match, User
 from src.database.repositories.match_repo import MatchRepo
 from src.database.repositories.ticket_repo import TicketRepo
@@ -52,14 +52,14 @@ class ConsumerService:
             await user_repo.top_up_balance(balance=balance, user_id=user.id)
             await self.session.commit()
             return {"action": "success"}
-        
+       
     async def buy_premium(self, user:User) -> dict:
             sub_repo = SubscriptionRepo(self.session)
             user_repo = UserRepo(self.session)
             sub = await sub_repo.find_subscription()
             user_data = await user_repo.find_user_by_id(user_id=user.id)
             if user_data:
-                if user_data.balance < sub.subscription_price
+                if user_data.balance < sub.subscription_price:
                     raise InsufficientFundsError
                 user_data.balance -= sub.subscription_price
                 user_data.is_premium = True

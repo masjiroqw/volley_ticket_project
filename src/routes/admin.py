@@ -1,12 +1,11 @@
 
-from src.services.admin_service import AdminService
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-from deps import get_session, get_current_admin
 
+from deps import get_current_admin, get_session
 from src.database.models import User
-
 from src.schema.create_match_schema import CreateMatchSchema
+from src.services.admin_service import AdminService
 
 admin_router = APIRouter()
 
@@ -20,13 +19,19 @@ async def create_match(data:CreateMatchSchema, admin:User = Depends(get_current_
     
 
 @admin_router.post("/set_sub_price")
-async def set_sub_price(price:int,session:AsyncSession,admin:User = Depends(get_current_admin))->dict:
+async def set_sub_price(
+    price: int,
+    session: AsyncSession = Depends(get_session),
+    admin: User = Depends(get_current_admin),
+) -> dict:
     service = AdminService(session)
     return await service.set_sub_price(price=price)
 
 @admin_router.post("/ban_user")
-async def ban_user(id_for_ban:int,session:AsyncSession,admin:User = Depends(get_current_admin)):
+async def ban_user(
+    id_for_ban: int,
+    session: AsyncSession = Depends(get_session),
+    admin: User = Depends(get_current_admin),
+):
     service = AdminService(session)
     return await service.ban_user(id_for_ban=id_for_ban)
-        
-        

@@ -1,9 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from deps import get_current_user, get_session
+from exceptions import (
+    InsufficientFundsError,
+    ItemIsOutOfStockError,
+    MatchIsNotFoundError,
+)
 from src.database.models import User
 from src.services.consumer_service import ConsumerService
-from deps import get_session, get_current_user
-from exceptions import InsufficientFundsError, ItemIsOutOfStockError,MatchIsNotFoundError
+
 consumer_router = APIRouter()
 @consumer_router.get("/all_matches")
 async def show_all_matches(user:User = Depends(get_current_user), 
@@ -54,12 +60,10 @@ async def buy_ticket(match_id:int,
                      session:AsyncSession=Depends(get_session)):
     service = ConsumerService(session)
     try:
-        await service.buy_ticket(user=user,match_id=match_id)
+        return await service.buy_ticket(user=user, match_id=match_id)
     except MatchIsNotFoundError:
         raise HTTPException(status_code=404, detail="not found")
     except InsufficientFundsError:
         raise HTTPException(status_code=400, detail="bad request")
     except ItemIsOutOfStockError:
         raise HTTPException(status_code=400, detail="bad request")
-        
-    
